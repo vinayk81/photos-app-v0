@@ -8,6 +8,7 @@ interface GalleryHeaderProps {
   photoCount: number
   searchQuery: string
   onSearchChange: (query: string) => void
+  searchLoading?: boolean
 }
 
 export function GalleryHeader({
@@ -15,6 +16,7 @@ export function GalleryHeader({
   photoCount,
   searchQuery,
   onSearchChange,
+  searchLoading,
 }: GalleryHeaderProps) {
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)

@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+package photo_search;
+
+// Photo Search Service
+service PhotoSearchService {
+    // Search for similar images by image
+    rpc SearchByImage(ImageSearchRequest) returns (SearchResponse);
+    
+    // Search for images by text query
+    rpc SearchByText(TextSearchRequest) returns (SearchResponse);
+    
+    // Get service health status
+    rpc Health(HealthRequest) returns (HealthResponse);
+    
+    // Get image paths in the database (by id or directory path, with limit)
+    rpc GetImagePaths(GetImagePathsRequest) returns (GetImagePathsResponse);
+    
+    // List directories that contain indexed images
+    rpc ListDirectories(ListDirectoriesRequest) returns (ListDirectoriesResponse);
+}
+
+// Request to search by image
+message ImageSearchRequest {
+    bytes image_data = 1;  // Image file bytes
+    string image_path = 2;  // Optional: path to image file (if not providing bytes)
+    int32 limit = 3;  // Maximum number of results (default: 10)
+    string search_column = 4;  // "image_embedding" or "text_embedding" (default: "image_embedding")
+}
+
+// Request to search by text
+message TextSearchRequest {
+    string query = 1;  // Text query string
+    int32 limit = 2;  // Maximum number of results (default: 10)
+    string search_column = 3;  // "image_embedding" or "text_embedding" (default: "image_embedding")
+}
+
+// Search response
+message SearchResponse {
+    repeated SearchResult results = 1;
+    int32 total_results = 2;
+}
+
+// Individual search result
+message SearchResult {
+    int64 id = 1;  // Unique ID
+    string path = 2;  // File path
+    string filename = 3;  // Filename
+    double distance = 4;  // Similarity distance
+    string metadata = 5;  // JSON metadata string
+}
+
+// Health check request
+message HealthRequest {
+}
+
+// Health check response
+message HealthResponse {
+    bool healthy = 1;
+    string message = 2;
+    int32 total_images = 3;  // Number of images in database
+}
+
+// Request to get image paths (use either start_id or path_prefix)
+message GetImagePathsRequest {
+    int64 start_id = 1;     // Optional: return records with id >= start_id (pagination)
+    string path_prefix = 2; // Optional: return only images under this directory path
+    int32 limit = 3;       // Maximum number of records to return (default: 100)
+}
+
+// A single image path record (no embeddings)
+message ImagePathRecord {
+    int64 id = 1;
+    string path = 2;
+    string filename = 3;
+}
+
+// Response for GetImagePaths
+message GetImagePathsResponse {
+    repeated ImagePathRecord records = 1;
+}
+
+// Request to list directories
+message ListDirectoriesRequest {
+}
+
+// Response for ListDirectories
+message ListDirectoriesResponse {
+    repeated string directories = 1;
+}

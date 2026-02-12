@@ -1,8 +1,8 @@
 "use client"
 
-import type { Photo } from "@/lib/mock-data"
+import type { Photo } from "@/lib/types"
 import { X, ChevronLeft, ChevronRight } from "lucide-react"
-import Image from "next/image"
+import { CachedImage } from "@/components/cached-image"
 import { useEffect, useCallback } from "react"
 
 interface LightboxProps {
@@ -107,13 +107,14 @@ export function Lightbox({
 
       {/* Main image */}
       <div className="relative w-full h-full max-w-[85vw] max-h-[85vh] my-14">
-        <Image
-          src={photo.url || "/placeholder.svg"}
+        <CachedImage
+          url={photo.url || null}
           alt={photo.filename}
           fill
           sizes="85vw"
           className="object-contain"
           priority
+          objectFit="contain"
         />
       </div>
     </div>
